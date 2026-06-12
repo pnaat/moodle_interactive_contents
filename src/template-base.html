@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Content Template</title>
+    <style>
+        :root {
+            --bg-page: #F4F6F9;
+            --bg-card: #FFFFFF;
+            --primary: #007BFF;
+            --primary-hover: #0056b3;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --border: #E0E0E0;
+            --radius: 8px;
+            --shadow: 0 2px 4px rgba(0,0,0,0.1);
+            --font: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 500px; /* Otimizado para Mobile first / Moodle Iframe */
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        header {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.25rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        p.description {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Interactive Elements Patterns */
+        .simulation-area {
+            background: #f8f9fa;
+            border-radius: var(--radius);
+            padding: 15px;
+            margin: 15px 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            border: 1px dashed var(--border);
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        footer {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        /* Mobile specific adjustments */
+        @media (max-width: 600px) {
+            #app-container {
+                border: none;
+                box-shadow: none;
+                background: transparent;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <header>
+            <h1>Título da Simulação</h1>
+            <p class="description">Breve descrição do que o aluno deve fazer.</p>
+        </header>
+
+        <main id="simulation-root">
+            <!-- Conteúdo dinâmico aqui -->
+            <div class="simulation-area">
+                <!-- Exemplo de LED -->
+                <div id="led-indicator" style="width: 30px; height: 30px; border-radius: 50%; background: #ccc; box-shadow: inset 0 0 5px rgba(0,0,0,0.2);"></div>
+            </div>
+
+            <button id="action-btn">Executar Ação</button>
+        </main>
+
+        <footer>
+            <span>Sistemas Embarcados & IA - PNAAT</span>
+        </footer>
+    </div>
+
+    <script>
+        // Lógica Básica de Simulação
+        const state = {
+            active: false
+        };
+
+        const led = document.getElementById('led-indicator');
+        const btn = document.getElementById('action-btn');
+
+        function updateUI() {
+            if (state.active) {
+                led.style.background = '#28a745';
+                led.style.boxShadow = '0 0 15px #28a745';
+                btn.textContent = 'Desligar';
+            } else {
+                led.style.background = '#ccc';
+                led.style.boxShadow = 'inset 0 0 5px rgba(0,0,0,0.2)';
+                btn.textContent = 'Ligar';
+            }
+        }
+
+        btn.addEventListener('click', () => {
+            state.active = !state.active;
+            updateUI();
+        });
+
+        // Inicialização
+        updateUI();
+    </script>
+</body>
+</html>
