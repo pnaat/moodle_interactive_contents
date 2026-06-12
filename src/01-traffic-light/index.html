@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulação de Semáforo - Sistemas Embarcados</title>
+    <style>
+        :root {
+            --bg-page: #F4F6F9;
+            --bg-card: #FFFFFF;
+            --primary: #007BFF;
+            --primary-hover: #0056b3;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --border: #E0E0E0;
+            --radius: 8px;
+            --shadow: 0 2px 4px rgba(0,0,0,0.1);
+            --font: 'Inter', system-ui, -apple-system, sans-serif;
+            
+            /* Traffic Light Colors */
+            --red-off: #4d0000;
+            --red-on: #ff0000;
+            --yellow-off: #4d4d00;
+            --yellow-on: #ffff00;
+            --green-off: #003300;
+            --green-on: #00ff00;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font);
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 400px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+        }
+
+        header { text-align: center; margin-bottom: 20px; }
+        h1 { font-size: 1.2rem; color: var(--primary); margin-bottom: 5px; }
+        .description { font-size: 0.85rem; color: var(--text-muted); }
+
+        /* Traffic Light Visuals */
+        .traffic-light {
+            background: #222;
+            width: 80px;
+            padding: 15px;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 20px auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .light {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            transition: all 0.3s;
+            border: 2px solid #111;
+        }
+
+        .red { background-color: var(--red-off); }
+        .yellow { background-color: var(--yellow-off); }
+        .green { background-color: var(--green-off); }
+
+        .red.active { background-color: var(--red-on); box-shadow: 0 0 20px var(--red-on); }
+        .yellow.active { background-color: var(--yellow-on); box-shadow: 0 0 20px var(--yellow-on); }
+        .green.active { background-color: var(--green-on); box-shadow: 0 0 20px var(--green-on); }
+
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        button:hover { background-color: var(--primary-hover); }
+        button.secondary { background-color: #6c757d; }
+        button.secondary:hover { background-color: #5a6268; }
+
+        .status-panel {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: var(--radius);
+            font-size: 0.8rem;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        footer { margin-top: 20px; font-size: 0.75rem; text-align: center; color: var(--text-muted); }
+        
+        @media (max-width: 600px) {
+            #app-container { border: none; box-shadow: none; background: transparent; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <header>
+            <h1>Simulador de Semáforo</h1>
+            <p class="description">Estudo de Temporização e Lógica de Estados em Sistemas Embarcados.</p>
+        </header>
+
+        <main>
+            <div class="traffic-light">
+                <div id="light-red" class="light red"></div>
+                <div id="light-yellow" class="light yellow"></div>
+                <div id="light-green" class="light green"></div>
+            </div>
+
+            <div class="status-panel">
+                Modo: <span id="mode-text">Automático</span> | 
+                Estado: <span id="state-text">Vermelho</span>
+            </div>
+
+            <div class="controls">
+                <button id="toggle-mode" class="secondary">Trocar p/ Manual</button>
+                <button id="next-state">Próximo Estado</button>
+            </div>
+        </main>
+
+        <footer>
+            <span>PNAAT - Conteúdo Interativo</span>
+        </footer>
+    </div>
+
+    <script>
+        const states = {
+            RED: { next: 'GREEN', color: 'Vermelho', duration: 3000 },
+            GREEN: { next: 'YELLOW', color: 'Verde', duration: 4000 },
+            YELLOW: { next: 'RED', color: 'Amarelo', duration: 1500 }
+        };
+
+        let currentState = 'RED';
+        let isAutomatic = true;
+        let timer = null;
+
+        const lights = {
+            RED: document.getElementById('light-red'),
+            YELLOW: document.getElementById('light-yellow'),
+            GREEN: document.getElementById('light-green')
+        };
+
+        const stateText = document.getElementById('state-text');
+        const modeText = document.getElementById('mode-text');
+        const nextBtn = document.getElementById('next-state');
+        const toggleBtn = document.getElementById('toggle-mode');
+
+        function updateDisplay() {
+            Object.keys(lights).forEach(s => {
+                lights[s].classList.toggle('active', s === currentState);
+            });
+            stateText.textContent = states[currentState].color;
+            nextBtn.disabled = isAutomatic;
+        }
+
+        function setNextState() {
+            currentState = states[currentState].next;
+            updateDisplay();
+            if (isAutomatic) {
+                timer = setTimeout(setNextState, states[currentState].duration);
+            }
+        }
+
+        toggleBtn.addEventListener('click', () => {
+            isAutomatic = !isAutomatic;
+            modeText.textContent = isAutomatic ? 'Automático' : 'Manual';
+            toggleBtn.textContent = isAutomatic ? 'Trocar p/ Manual' : 'Trocar p/ Automático';
+            
+            if (isAutomatic) {
+                setNextState();
+            } else {
+                clearTimeout(timer);
+            }
+            updateDisplay();
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (!isAutomatic) {
+                currentState = states[currentState].next;
+                updateDisplay();
+            }
+        });
+
+        // Start
+        updateDisplay();
+        timer = setTimeout(setNextState, states[currentState].duration);
+    </script>
+</body>
+</html>
