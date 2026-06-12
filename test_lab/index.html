@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sample Site - Teste de Iframe (Moodle Sim)</title>
+    <style>
+        body { font-family: sans-serif; background: #e9ecef; padding: 40px; color: #333; }
+        .moodle-mock { max-width: 900px; margin: 0 auto; background: white; padding: 20px; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .content-area { border-top: 2px solid #eee; margin-top: 20px; padding-top: 20px; }
+        iframe { width: 100%; border: 2px solid #ddd; border-radius: 8px; min-height: 500px; }
+        .nav { background: #007bff; color: white; padding: 10px; margin-bottom: 20px; border-radius: 4px; }
+        .sidebar { float: left; width: 200px; padding: 10px; background: #f8f9fa; min-height: 400px; margin-right: 20px; border: 1px solid #ddd; }
+        .clear { clear: both; }
+    </style>
+</head>
+<body>
+
+    <div class="moodle-mock">
+        <div class="nav">Moodle Mock - Ambiente de Curso</div>
+        
+        <div class="sidebar">
+            <h4>Conteúdos</h4>
+            <ul>
+                <li><a href="#" onclick="loadIframe('../src/01-traffic-light/index.html')">01. Semáforo</a></li>
+                <li><a href="#" onclick="loadIframe('../src/02-pwm-led/index.html')">02. Saídas PWM</a></li>
+            </ul>
+        </div>
+
+        <div class="content-area">
+            <h2>Aula: Sistemas Embarcados</h2>
+            <p>Abaixo você pode interagir com o componente desenvolvido para este tópico.</p>
+            <iframe id="test-iframe" src="../src/02-pwm-led/index.html"></iframe>
+        </div>
+        <div class="clear"></div>
+    </div>
+
+    <script>
+        function loadIframe(url) {
+            document.getElementById('test-iframe').src = url;
+        }
+    </script>
+</body>
+</html>

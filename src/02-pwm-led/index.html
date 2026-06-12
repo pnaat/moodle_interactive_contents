@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador PWM - Sistemas Embarcados</title>
+    <style>
+        :root {
+            --bg-page: #F4F6F9;
+            --bg-card: #FFFFFF;
+            --primary: #007BFF;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --border: #E0E0E0;
+            --radius: 8px;
+            --shadow: 0 2px 4px rgba(0,0,0,0.1);
+            --font: 'Inter', system-ui, -apple-system, sans-serif;
+            --led-color: #ff0000;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font); background-color: var(--bg-page); color: var(--text-main); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 10px; }
+        
+        #app-container { width: 100%; max-width: 400px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+        header { text-align: center; margin-bottom: 20px; }
+        h1 { font-size: 1.2rem; color: var(--primary); margin-bottom: 5px; }
+        .description { font-size: 0.85rem; color: var(--text-muted); }
+
+        .simulation-area {
+            background: #1a1a1a;
+            border-radius: var(--radius);
+            padding: 30px;
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* LED com brilho variável via PWM */
+        #led {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #440000;
+            transition: background 0.05s, box-shadow 0.05s;
+            border: 3px solid #333;
+        }
+
+        /* Representação de Onda Quadrada */
+        .wave-container {
+            width: 100%;
+            height: 40px;
+            background: #000;
+            border: 1px solid #444;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+        }
+        #pwm-wave {
+            height: 100%;
+            background: #00ff00;
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        .controls { margin-top: 20px; }
+        .label-group { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; font-weight: bold; }
+        
+        input[type=range] {
+            width: 100%;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .info-panel {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: var(--radius);
+            font-size: 0.8rem;
+            border: 1px solid var(--border);
+        }
+
+        footer { margin-top: 20px; font-size: 0.75rem; text-align: center; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <header>
+            <h1>Simulador de PWM</h1>
+            <p class="description">Modulando a intensidade de um LED via Duty Cycle.</p>
+        </header>
+
+        <main>
+            <div class="simulation-area">
+                <div id="led"></div>
+                <div class="wave-container">
+                    <div id="pwm-wave"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="label-group">
+                    <span>Duty Cycle:</span>
+                    <span id="duty-val">50%</span>
+                </div>
+                <input type="range" id="pwm-slider" min="0" max="100" value="50">
+            </div>
+
+            <div class="info-panel">
+                <strong>O que está acontecendo?</strong><br>
+                O sinal digital liga e desliga tão rápido que você percebe o brilho médio. <br>
+                <span id="explanation">Em 50%, o LED fica ligado metade do tempo.</span>
+            </div>
+        </main>
+
+        <footer>
+            <span>Sistemas Embarcados - PNAAT</span>
+        </footer>
+    </div>
+
+    <script>
+        const slider = document.getElementById('pwm-slider');
+        const dutyVal = document.getElementById('duty-val');
+        const led = document.getElementById('led');
+        const wave = document.getElementById('pwm-wave');
+        const explanation = document.getElementById('explanation');
+
+        function updateSimulation() {
+            const val = slider.value;
+            dutyVal.textContent = val + '%';
+            
+            // Simular brilho: o brilho percebido é proporcional ao Duty Cycle
+            // Usamos opacidade ou cores HSL para simular a média de tensão
+            const opacity = val / 100;
+            led.style.background = `rgba(255, 0, 0, ${0.2 + (opacity * 0.8)})`;
+            led.style.boxShadow = opacity > 0 ? `0 0 ${val/2}px rgba(255, 0, 0, ${opacity})` : 'none';
+            
+            // Atualizar visual da onda
+            wave.style.width = val + '%';
+            
+            // Atualizar texto explicativo
+            if (val == 0) explanation.textContent = "Sinal sempre desligado. Potência zero.";
+            else if (val == 100) explanation.textContent = "Sinal sempre ligado. Potência máxima.";
+            else explanation.textContent = `O sinal fica ligado por ${val}% do tempo em cada ciclo.`;
+        }
+
+        slider.addEventListener('input', updateSimulation);
+        updateSimulation();
+    </script>
+</body>
+</html>
