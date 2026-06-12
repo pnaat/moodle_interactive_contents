@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualização de Onda PWM - Sistemas Embarcados</title>
+    <style>
+        :root {
+            --bg-page: #F4F6F9;
+            --bg-card: #FFFFFF;
+            --primary: #007BFF;
+            --primary-hover: #0056b3;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --border: #E0E0E0;
+            --radius: 8px;
+            --shadow: 0 2px 4px rgba(0,0,0,0.1);
+            --font: 'Inter', system-ui, -apple-system, sans-serif;
+            --wave-color: #0000FF; /* Azul conforme a imagem */
+            --grid-color: #e0e0e0;
+            --avg-color: #ff0000;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font); background-color: var(--bg-page); color: var(--text-main); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 10px; }
+        
+        #app-container { width: 100%; max-width: 500px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+        header { text-align: center; margin-bottom: 20px; }
+        h1 { font-size: 1.2rem; color: var(--primary); margin-bottom: 5px; }
+        .description { font-size: 0.85rem; color: var(--text-muted); }
+
+        .chart-area {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin: 20px 0;
+            position: relative;
+            padding: 10px;
+        }
+
+        svg {
+            width: 100%;
+            height: 200px;
+            display: block;
+        }
+
+        .axis-label { font-size: 10px; fill: var(--text-muted); }
+        .chart-title { font-size: 14px; font-weight: bold; fill: var(--text-main); text-anchor: middle; }
+
+        .controls { margin-top: 20px; }
+        .label-group { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; font-weight: bold; }
+        
+        input[type=range] {
+            width: 100%;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: var(--radius);
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .stat-card span { display: block; font-size: 1.1rem; font-weight: bold; color: var(--primary); }
+        .stat-card label { font-size: 0.75rem; color: var(--text-muted); }
+
+        footer { margin-top: 20px; font-size: 0.75rem; text-align: center; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <header>
+            <h1>Análise de Onda PWM</h1>
+            <p class="description">Visualize como a largura do pulso afeta a tensão média.</p>
+        </header>
+
+        <main>
+            <div class="chart-area">
+                <svg viewBox="0 0 400 200" id="pwm-svg">
+                    <!-- Grid -->
+                    <g id="grid"></g>
+                    
+                    <!-- Eixos -->
+                    <line x1="40" y1="20" x2="40" y2="170" stroke="#333" stroke-width="1" />
+                    <line x1="40" y1="170" x2="380" y2="170" stroke="#333" stroke-width="1" />
+                    
+                    <!-- Labels Eixos -->
+                    <text x="10" y="100" class="axis-label" transform="rotate(-90 10,100)" text-anchor="middle">Amplitude (V)</text>
+                    <text x="210" y="195" class="axis-label" text-anchor="middle">Tempo</text>
+                    
+                    <!-- Escala Y -->
+                    <text x="35" y="170" class="axis-label" text-anchor="end">0</text>
+                    <text x="35" y="95" class="axis-label" text-anchor="end">2</text>
+                    <text x="35" y="25" class="axis-label" text-anchor="end">4</text>
+
+                    <!-- Título Dinâmico -->
+                    <text x="210" y="15" id="dynamic-title" class="chart-title">Duty Cycle 50%</text>
+
+                    <!-- Tensão Média (Linha Pontilhada) -->
+                    <line id="avg-line" x1="40" y1="170" x2="380" y2="170" stroke="red" stroke-width="2" stroke-dasharray="4" />
+
+                    <!-- Onda PWM -->
+                    <path id="pwm-path" d="" fill="none" stroke="blue" stroke-width="2" />
+                </svg>
+            </div>
+
+            <div class="controls">
+                <div class="label-group">
+                    <span>Ajuste de Duty Cycle:</span>
+                    <span id="duty-display">50%</span>
+                </div>
+                <input type="range" id="duty-slider" min="0" max="100" value="50">
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <label>V Tensão (Vcc)</label>
+                    <span>3.3V</span>
+                </div>
+                <div class="stat-card">
+                    <label>V Média Estimada</label>
+                    <span id="v-avg">1.65V</span>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <span>PNAAT - Sistemas Embarcados</span>
+        </footer>
+    </div>
+
+    <script>
+        const slider = document.getElementById('duty-slider');
+        const dutyDisplay = document.getElementById('duty-display');
+        const dynamicTitle = document.getElementById('dynamic-title');
+        const pwmPath = document.getElementById('pwm-path');
+        const avgLine = document.getElementById('avg-line');
+        const vAvgDisplay = document.getElementById('v-avg');
+        const gridGroup = document.getElementById('grid');
+
+        // Configurações do Gráfico
+        const chart = {
+            xStart: 40,
+            xEnd: 380,
+            yZero: 170,
+            yMax: 25, // Onde o 4V está
+            vcc: 3.3,
+            periods: 2,
+            width: 340
+        };
+
+        function drawGrid() {
+            let gridHtml = '';
+            // Linhas horizontais
+            for (let i = 0; i <= 4; i++) {
+                let y = chart.yZero - (i * (chart.yZero - chart.yMax) / 4);
+                gridHtml += `<line x1="${chart.xStart}" y1="${y}" x2="${chart.xEnd}" y2="${y}" stroke="${i === 0 ? '#333' : '#eee'}" stroke-width="1" />`;
+            }
+            // Linhas verticais (Tempo)
+            for (let i = 0; i <= 8; i++) {
+                let x = chart.xStart + (i * chart.width / 8);
+                gridHtml += `<line x1="${x}" y1="${chart.yMax}" x2="${x}" y2="${chart.yZero}" stroke="#eee" stroke-width="1" />`;
+                if (i % 4 === 0) {
+                    gridHtml += `<text x="${x}" y="${chart.yZero + 12}" class="axis-label" text-anchor="middle">${(i/4).toFixed(2)}</text>`;
+                }
+            }
+            gridGroup.innerHTML = gridHtml;
+        }
+
+        function updateWave() {
+            const duty = parseInt(slider.value);
+            const dutyFactor = duty / 100;
+            
+            dutyDisplay.textContent = duty + '%';
+            dynamicTitle.textContent = `Duty Cycle ${duty}%`;
+            
+            // Tensão Média: Vavg = Vcc * Duty
+            const vAvg = (3.3 * dutyFactor).toFixed(2);
+            vAvgDisplay.textContent = vAvg + 'V';
+
+            // Atualizar Linha de Tensão Média
+            // Y de 3.3V é calculado proporcionalmente
+            const yVcc = chart.yZero - (3.3 * (chart.yZero - chart.yMax) / 4);
+            const yAvg = chart.yZero - (vAvg * (chart.yZero - chart.yMax) / 4);
+            avgLine.setAttribute('y1', yAvg);
+            avgLine.setAttribute('y2', yAvg);
+
+            // Gerar Path da Onda
+            let pathD = `M ${chart.xStart} ${chart.yZero}`;
+            const periodWidth = chart.width / chart.periods;
+            
+            for (let p = 0; p < chart.periods; p++) {
+                let xBase = chart.xStart + (p * periodWidth);
+                let xHighEnd = xBase + (periodWidth * dutyFactor);
+                let xLowEnd = xBase + periodWidth;
+
+                if (duty === 0) {
+                    pathD += ` L ${xLowEnd} ${chart.yZero}`;
+                } else if (duty === 100) {
+                    pathD += ` L ${xBase} ${yVcc} L ${xLowEnd} ${yVcc}`;
+                } else {
+                    pathD += ` L ${xBase} ${yVcc} L ${xHighEnd} ${yVcc} L ${xHighEnd} ${chart.yZero} L ${xLowEnd} ${chart.yZero}`;
+                }
+            }
+            
+            pwmPath.setAttribute('d', pathD);
+        }
+
+        slider.addEventListener('input', updateWave);
+        drawGrid();
+        updateWave();
+    </script>
+</body>
+</html>

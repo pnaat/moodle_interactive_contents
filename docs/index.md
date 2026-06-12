@@ -29,6 +29,7 @@ e inteligencia artificial.
 - **Módulo: Sistemas Embarcados**:
     - [x] [01. Semáforo (FSM)](../src/01-traffic-light/index.html)
     - [x] [02. Saídas PWM (Duty Cycle)](../src/02-pwm-led/index.html)
+    - [x] [03. Análise de Onda PWM (Waveform)](../src/03-pwm-waveform/index.html)
 - **Módulo: Inteligência Artificial**:
     - [ ] Visualizações de redes neurais simples.
 
